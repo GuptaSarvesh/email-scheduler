@@ -1,28 +1,29 @@
 const jwt = require("jsonwebtoken");
-const authService = require("./auth.service");
+const service = require("./auth.service");
 
 exports.register = async (req, res) => {
   try {
-    const user = await authService.register(req.body);
+    const user = await service.registerCompany(req.body);
     res.json(user);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+  } catch (e) {
+    res.status(400).json({ message: e.message });
   }
 };
 
 exports.login = async (req, res) => {
   try {
-    const user = await authService.login(req.body);
+    const user = await service.login(req.body);
 
     const token = jwt.sign(
       {
         id: user.id,
-        email: user.email,
+        email: user.email, // 🔥 THIS WAS MISSING
         role: user.role,
+        company_id: user.company_id,
         company_name: user.company_name,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1d" }
+      { expiresIn: "1d" },
     );
 
     res.json({ token });

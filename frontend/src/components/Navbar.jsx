@@ -13,22 +13,15 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-gray-800 text-white px-6 py-3 flex flex-wrap justify-between items-center">
+    <nav className="bg-gray-800 text-white px-6 py-3 flex justify-between items-center">
       <button onClick={() => navigate("/home")} className="font-bold text-lg">
-        {user.company_name}
+        {user.company_name || "Email Scheduler"}
         <span className="ml-2 text-sm opacity-75">({user.role})</span>
       </button>
 
-      <div className="flex flex-wrap gap-4 mt-2 md:mt-0">
+      <div className="flex gap-4">
         <button onClick={() => navigate("/home")}>Home</button>
-        <button onClick={() => navigate("/scheduler")}>Scheduler</button>
-
-        {user.role === "ADMIN" && (
-          <button onClick={() => navigate("/dashboard")}>
-            User Management
-          </button>
-        )}
-
+        <button onClick={() => navigate("/scheduler")}>Email Scheduless</button>
         <button onClick={() => navigate("/profile")}>Profile</button>
 
         <button onClick={logout} className="bg-red-600 px-3 py-1 rounded">

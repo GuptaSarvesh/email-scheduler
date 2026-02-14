@@ -1,35 +1,52 @@
 const db = require("../../config/db");
 const bcrypt = require("bcrypt");
 
-exports.register = async ({ name, email, password, company_name }) => {
-  const hashedPassword = await bcrypt.hash(password, 10);
+exports.registerCompany = async ({ company_name, name, email, password }) => {
+  const hashed = await bcrypt.hash(password, 10);
 
-  const { rows } = await db.query(
-    `INSERT INTO users
-     (name, email, password, role, company_name)
-     VALUES ($1, $2, $3, 'EMPLOYEE', $4)
-     RETURNING id, name, email, role, company_name`,
-    [name, email, hashedPassword, company_name]
+  const companyRes = await db.query(
+    "INSERT INTO companies (name) VALUES ($1) RETURNING id, name",
+    [company_name],
   );
 
-  return rows[0];
+  const company = companyRes.rows[0];
+
+  const userRes = await db.query(
+    `INSERT INTO users 
+     (company_id, name, email, password, role)
+     VALUES ($1,$2,$3,$4,'COMPANY_ADMIN')
+     RETURNING id, email, role, company_id`,
+    [company.id, name, email, hashed],
+  );
+
+  return {
+    ...userRes.rows[0],
+    company_name: company.name,
+  };
 };
 
 exports.login = async ({ email, password }) => {
-  const { rows } = await db.query(`SELECT * FROM users WHERE email = $1`, [
-    email,
-  ]);
+  const { rows } = await db.query(
+    `
+    SELECT 
+      u.id,
+      u.email,
+      u.password,
+      u.role,
+      u.company_id,
+      c.name AS company_name
+    FROM users u
+    JOIN companies c ON c.id = u.company_id
+    WHERE u.email = $1
+    `,
+    [email],
+  );
 
-  if (!rows.length) {
-    throw new Error("Invalid email or password");
-  }
+  if (!rows.length) throw new Error("Invalid credentials");
 
   const user = rows[0];
-  const isValid = await bcrypt.compare(password, user.password);
-
-  if (!isValid) {
-    throw new Error("Invalid email or password");
-  }
+  const ok = await bcrypt.compare(password, user.password);
+  if (!ok) throw new Error("Invalid credentials");
 
   return user;
 };

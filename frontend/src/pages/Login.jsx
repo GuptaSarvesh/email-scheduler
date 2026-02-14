@@ -13,6 +13,8 @@ export default function Login() {
     try {
       const res = await api.post("/auth/login", { email, password });
       localStorage.setItem("token", res.data.token);
+
+      // Always go to /home → role-based routing happens there
       navigate("/home");
     } catch {
       setError("Invalid credentials");
@@ -31,6 +33,7 @@ export default function Login() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          required
         />
 
         <input
@@ -39,6 +42,7 @@ export default function Login() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          required
         />
 
         <button className="w-full bg-blue-600 text-white p-2 rounded">
